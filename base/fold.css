@@ -120,3 +120,10 @@ html.duo .bottom .toasts{left:75%;width:min(440px,calc(50% - 36px))}
 @media (max-width:900.98px){
   html.duo .ring{width:196px}
 }
+/* fekvő helyzetben a kihajtott iPhone a jobb oldali státuszsor sávját nem adja oda az appnak (azt a --edge színnel tölti ki):
+   a színezett fejléc jobb széle lágyan beleúszik ebbe a tónusba, hogy ne legyen éles határ; a tartalma beljebb kerül */
+@media (orientation:landscape){
+  html.duo .hdr{padding-right:max(40px,env(safe-area-inset-right,0px))}
+  html.duo .hdr::after{content:"";position:absolute;top:0;right:0;bottom:-1px;width:34px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(13,15,19,0),var(--edge))}
+}

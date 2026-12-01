@@ -24,7 +24,11 @@
 [data-type="prep"]{--type:var(--prep)} [data-type="pres"]{--type:var(--pres)} [data-type="res"]{--type:var(--res)}
 body[data-state="ok"]{--state:var(--ok)} body[data-state="warn"]{--state:var(--warn)} body[data-state="late"]{--state:var(--late)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--fg)}
+/* a „vászon” színe (--edge) az, amivel az iOS a weboldalon kívül eső sávokat kitölti (pl. kihajtott iPhone-on fekvő helyzetben
+   a jobb oldali státuszsor sávja). A kép szélének valódi tónusára van hangolva (alapszín + fények + szemcse), így a sáv
+   összefolyik a képpel. Magát az alapszínt (--bg) a teljes képernyős fényréteg (.aura) festi, így a látvány nem változik. */
+:root{--edge:#0d0f13}
+html,body{background:var(--edge);color:var(--fg)}
 body{margin:0;font-family:var(--f-ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
@@ -37,7 +41,7 @@ h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0}
 p{margin:0}
 
 /* fények */
-.aura{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aura{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 .aura i{position:absolute;border-radius:50%;filter:blur(80px);transition:background 1s ease}
 /* mérnöki rács a háttérben: nagy osztás 96 px, finom alosztás 24 px, a képernyő széle felé elhalványul */
 .aura::before{content:"";position:absolute;inset:0;

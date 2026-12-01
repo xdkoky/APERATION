@@ -310,7 +310,7 @@ icon(180).save(os.path.join(DOCS, "apple-touch-icon-precomposed.png"))
 for s in (180, 192, 512):
     icon(s).save(os.path.join(PAGES, f"icon-{s}.png"))
 json.dump({"name": "APERATION", "short_name": "APERATION", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
-           "background_color": "#10141D", "theme_color": "#07090d", "lang": "hu",
+           "background_color": "#10141D", "theme_color": "#0d0f13", "lang": "hu",
            "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                      {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]},
           open(os.path.join(PAGES, "manifest.json"), "w"), ensure_ascii=False, indent=1)
@@ -320,7 +320,7 @@ head = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>APERATION</title>
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#0d0f13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
