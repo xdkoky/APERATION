@@ -1081,6 +1081,14 @@ img,svg,a{-webkit-user-drag:none}
 .scn-go .scn{min-width:1.8em}
 .tl-now{border-color:color-mix(in srgb,var(--type) 40%,var(--hair))}
 
+/* fejléc: a háttere mindkét oldalon a képernyő széléig ér, a tartalma pedig oldalanként a saját biztonsági sávjához igazodik
+   (ha a státuszsor/kamera oldalra kerül – fekvő vagy kihajtott helyzet –, ott se maradjon fekete sáv) */
+@media (max-width:1099.98px){
+  .hdr{margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+[data-scn]{scroll-margin-top:calc(var(--hdr-h,104px) + 12px)}
+
 @media (min-width:600px){
   /* balra a lista (Időrend) / a szöveg (Könyv), jobbra a panel */
   .sidewrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr);gap:16px;align-items:start}
@@ -1096,7 +1104,8 @@ img,svg,a{-webkit-user-drag:none}
 @media (min-width:600px) and (max-width:1099.98px){
   :root{--fold:1}
   .app{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0 118px}
-  .hdr{margin:0 calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  .hdr{margin-left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(20px,env(safe-area-inset-right,0px)));
+    padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
   .clock{font-size:32px}
   .vh{font-size:26px;margin:10px 0 16px}
 
@@ -1122,6 +1131,55 @@ img,svg,a{-webkit-user-drag:none}
 /* fekvő helyzetben (szélesebb): a Most nézet bal oszlopa kapjon több helyet */
 @media (min-width:900px) and (max-width:1099.98px){
   .grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}
+
+/* ---------- két paneles mód (html.duo): kihajtott iPhone ----------
+   A képernyő két telefonnyi: balra mindig a Most, jobbra a kiválasztott nézet, mindkettő saját görgetéssel.
+   Fent a közös fejléc (óra, állapot, wrap, a nap csíkja), alul egy sáv: a bal fele a nap vezérlése, a jobb fele a fülsor –
+   pontosan a panelek alatt. Középen finom „zsanér”-vonal. Minden széltől szélig ér, a biztonsági sávokat oldalanként kerüli. */
+html.duo,html.duo body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+html.duo .app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:none;margin:0;padding:0}
+html.duo .hdr{position:relative;top:auto;flex:none;margin:0;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) 10px max(22px,env(safe-area-inset-left,0px))}
+html.duo .clock{font-size:34px}
+html.duo main{flex:1 1 auto;min-height:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.duo main>[data-view]{grid-row:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:16px 18px calc(100px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+html.duo main>[data-view]::-webkit-scrollbar{display:none}
+html.duo main>[data-view="most"]{grid-column:1;padding-left:max(18px,env(safe-area-inset-left,0px))}
+html.duo main>[data-view]:not([data-view="most"]){grid-column:2;padding-right:max(18px,env(safe-area-inset-right,0px));
+  border-left:1px solid rgba(255,255,255,.07);box-shadow:inset 1px 0 0 rgba(0,0,0,.35);background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,0) 28px)}
+/* a panelekben a telefonos (egyoszlopos) elrendezés */
+html.duo .grid{grid-template-columns:minmax(0,1fr);gap:14px}
+html.duo .stack{gap:14px}
+html.duo .vh{font-size:24px;margin:2px 0 14px}
+html.duo [data-view="most"] .vh{display:none}
+html.duo .scr-tools{top:8px}
+/* a panelben nincs külön oldalpanel (a Most ott van balra): az Időrend és a Könyv a telefonos, egyoszlopos formában */
+html.duo .sidewrap{display:flex;flex-direction:column}
+html.duo .sidepane{display:contents;position:static;max-height:none;overflow:visible}
+html.duo .sidepane>:not(.stats){display:none}
+html.duo .sidewrap .stats{order:-1;margin:0 0 14px}
+html.duo .sidewrap.rev .sidemain .card.fs{max-width:none}
+html.duo [data-scn]{scroll-margin-top:12px}
+/* alsó sáv: a bal fele a nap vezérlése a Most alatt, a jobb fele a fülsor a jobb panel alatt */
+html.duo .bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:center;
+  padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+html.duo .dock{grid-column:1;grid-row:1;padding:0 18px 0 max(18px,env(safe-area-inset-left,0px))}
+html.duo .tabs{grid-column:2;grid-row:1;margin:0 max(18px,env(safe-area-inset-right,0px)) 0 18px;width:auto;max-width:none}
+/* értesítések a jobb panel fölött, hogy ne takarják a nap vezérlését és a take-naplót */
+html.duo .bottom .toasts{left:75%;width:min(440px,calc(50% - 36px))}
+/* fekvő helyzetben (széles panelek): a Most fő kártyája vízszintes, kisebb gyűrűvel, hogy a take-napló is látsszon */
+@media (min-width:901px){
+  html.duo .ring{width:172px}
+  html.duo .ring .big{font-size:44px}
+  html.duo .now{column-gap:18px;padding:18px}
+  /* az idősáv (Terv, Indult, Keret) a kártya teljes szélességén, az óra alatt – így minden időpont kifér */
+  html.duo .now .meta{grid-column:1/-1}
+}
+/* álló helyzetben (keskenyebb panelek): a Most fő kártyája függőleges, mint telefonon */
+@media (max-width:900.98px){
+  html.duo .ring{width:196px}
 }
 
 </style>
@@ -1803,7 +1861,7 @@ function tick(force){
 /* ---------- IDŐREND ---------- */
 let openRow=null;
 /* nagy képernyő (kihajtott telefon, tablet, gép): oldalpanel az Időrend és a Könyv mellett */
-const WIDE=matchMedia("(min-width:600px)");const wideSide=()=>WIDE.matches;
+const WIDE=matchMedia("(min-width:600px)");const wideSide=()=>WIDE.matches&&!duo();
 try{WIDE.addEventListener("change",()=>{if(B.length&&(view==="idorend"||view==="szkript"))renderAll()})}catch(e){}
 function tlNowCard(b,P){const p=P[b.i]||{},sh=D.shots[b.label];
   return`<section class="card tl-now" data-type="${b.type}"><div class="card-head"><span class="cap">Most · ${esc(TNAME[b.type])}</span><a class="btn sm" href="#most">${ic("now",14)}Most nézet</a></div>
@@ -1852,7 +1910,7 @@ function renderScript(){
     <section class="card fs" style="padding:14px 8px;gap:0">${lines}</section></div></div>`;
   v.querySelectorAll("[data-only]").forEach(x=>x.onclick=()=>{onlyCur=x.dataset.only==="1";renderScript();scrollToHot()});
   v.querySelectorAll("[data-goscn]").forEach(x=>x.onclick=()=>{if(onlyCur){onlyCur=false;renderScript()}const t=v.querySelector(`[data-scn="${x.dataset.goscn}"]`);
-    if(t){const y=t.getBoundingClientRect().top+scrollY-($(".hdr").getBoundingClientRect().bottom)-12;scrollTo({top:y,behavior:"smooth"})}});
+    if(t)t.scrollIntoView({block:"start",behavior:"smooth"})});
 }
 function scrollToHot(){const h=document.querySelector('[data-view="szkript"] .ln.hot');if(h&&!onlyCur)h.scrollIntoView({block:"center"})}
 
@@ -2218,7 +2276,7 @@ function mpOnTakes(s){
   if(document.activeElement&&document.activeElement.matches(".tk-note,.tk-in")){takesHold=true;return}
   takesRedraw();
 }
-function takesRedraw(){takesHold=false;if(!B.length)return;if(view==="most")renderMost();else if(view==="idorend")renderTimeline()}
+function takesRedraw(){takesHold=false;if(!B.length)return;if(view==="most"||duo())renderMost();if(view==="idorend")renderTimeline()}
 function mpOnView(s){
   if(!s.exists){if(isMember())mpLost();return}
   const d=s.data();
@@ -3835,9 +3893,16 @@ const VIEWS=[["most","Most","now"],["idorend","Időrend","list"],["szkript","Kö
 // Terv nélkül csak az kap fület, aminek van értelme: Kezdés (betöltés), Terv (beírás), Info.
 const VIEWS0=[["most","Kezdés","upload"],["terv","Terv","edit"],["info","Info","sliders"]];
 let tabKey="";
-function tabList(){
+function tabList0(){
   if(isMember()){if(!B.length)return VIEWS0.filter(v=>v[0]!=="terv");const pm=MP.perm||{};const v=VIEWS.filter(([k])=>k==="info"||(k!=="terv"&&pm[k]));return v.length>1?v:[["most","Most","now"],["info","Info","sliders"]]}
   return B.length?VIEWS:VIEWS0}
+/* ---------- két paneles mód (kihajtott iPhone) ----------
+   Kihajtva a képernyő két telefonnyi: balra mindig a Most (óra, Kész, take-napló), jobbra a kiválasztott nézet, saját görgetéssel.
+   A fülsor csak a jobb panelt váltja. Bemutató közben és terv nélkül a megszokott, egy nézetes felület marad. */
+const DUOQ=matchMedia("(min-width:600px) and (max-width:1099.98px) and (min-height:560px)");let paneView="idorend";
+const duo=()=>DUOQ.matches&&B.length>0&&!tour&&tabList0().some(v=>v[0]==="most");
+function tabList(){const v=tabList0();return duo()&&v.length>2?v.filter(x=>x[0]!=="most"):v}
+try{DUOQ.addEventListener("change",()=>{tabKey="";renderAll()})}catch(e){}
 function renderTabs(){const vs=tabList(),k=vs.map(v=>v[1]).join();if(k===tabKey)return;tabKey=k;
   const t=$("#tabs");TB.init=false;
   t.innerHTML=`<i class="tab-ind" aria-hidden="true"></i>`+vs.map(([k,l,i])=>`<a href="#${k}" draggable="false" ${k===view?'aria-current="page"':""}>${ic(i,21)}<span>${l}</span></a>`).join("")
@@ -3896,19 +3961,21 @@ try{new ResizeObserver(()=>placeInd(true)).observe($("#tabs"))}catch(e){}
 })();
 let view="most";
 function route(scroll){
+  const DUO=duo();document.documentElement.classList.toggle("duo",DUO);
   renderTabs();
-  const h=location.hash.slice(1),vs=tabList();view=vs.some(v=>v[0]===h)?h:vs[0][0];
+  const h=location.hash.slice(1),vs=tabList();
+  view=DUO&&h==="most"?(vs.some(v=>v[0]===paneView)?paneView:vs[0][0]):vs.some(v=>v[0]===h)?h:vs[0][0];if(DUO)paneView=view;
   document.body.classList.toggle("noplan",!B.length);document.body.classList.toggle("ro",RO()&&!tour);document.body.classList.toggle("cantake",canTake()&&!tour);if(h&&h!==view)history.replaceState(null,"","#"+view);
-  $$("[data-view]").forEach(s=>s.hidden=s.dataset.view!==view);
+  $$("[data-view]").forEach(s=>s.hidden=!(s.dataset.view===view||(DUO&&s.dataset.view==="most")));
   $$(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   placeInd();
-  $("#dock").hidden=view!=="most"||!B.length;
+  $("#dock").hidden=!(view==="most"||DUO)||!B.length;
   if(!B.length&&view!=="terv"&&view!=="info")renderWelcome($(`[data-view="${view}"]`));
-  else ({most:renderMost,idorend:renderTimeline,szkript:renderScript,stab:renderCrew,terv:renderEdit,info:renderInfo})[view]();
-  if(view!=="most"||!B.length)tick(true);
+  else{if(DUO)renderMost();({most:renderMost,idorend:renderTimeline,szkript:renderScript,stab:renderCrew,terv:renderEdit,info:renderInfo})[view]()}
+  if(!(view==="most"||DUO)||!B.length)tick(true);
   authGate();
   if(view!==lastRouteView){lastRouteView=view;const sv=$(`[data-view="${view}"]`);if(sv){sv.classList.toggle("v-enter",false);void sv.offsetWidth;sv.classList.add("v-enter");clearTimeout(sv._vt);sv._vt=setTimeout(()=>sv.classList.toggle("v-enter",false),900)}}
-  if(scroll){window.scrollTo({top:0});
+  if(scroll){if(DUO){const sv=$(`[data-view="${view}"]`);if(sv)sv.scrollTop=0}else window.scrollTo({top:0});
     if(view==="idorend"){const c=document.querySelector(".tl-row.cur");c&&c.scrollIntoView({block:"center"})}
     if(view==="szkript")scrollToHot()}
 }
@@ -4083,7 +4150,7 @@ $("#sidekeys").innerHTML='Billentyűk: <kbd>→</kbd> Kész · <kbd>←</kbd> Vi
 const placeToasts=()=>{const t=$("#toasts"),bt=$(".bottom");if(DESK.matches){if(t.parentElement!==document.body)document.body.append(t)}else if(t.parentElement!==bt)bt.insertBefore(t,$("#dock"))};
 placeToasts();try{DESK.addEventListener("change",placeToasts)}catch(e){}
 addEventListener("keydown",e=>{
-  if(tour||e.metaKey||e.ctrlKey||e.altKey||view!=="most"||!B.length||!$("#viewer").hidden)return;
+  if(tour||e.metaKey||e.ctrlKey||e.altKey||!(view==="most"||duo())||!B.length||!$("#viewer").hidden)return;
   const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable],button,a"))return;
   const go=k=>{const b=$(k);if(b){e.preventDefault();b.click()}};
   if(e.key==="ArrowRight")go("#go");else if(e.key==="ArrowLeft")go("#bk");else if(e.key==="+")go("#ext");

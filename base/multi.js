@@ -295,7 +295,7 @@ function mpOnTakes(s){
   if(document.activeElement&&document.activeElement.matches(".tk-note,.tk-in")){takesHold=true;return}
   takesRedraw();
 }
-function takesRedraw(){takesHold=false;if(!B.length)return;if(view==="most")renderMost();else if(view==="idorend")renderTimeline()}
+function takesRedraw(){takesHold=false;if(!B.length)return;if(view==="most"||duo())renderMost();if(view==="idorend")renderTimeline()}
 function mpOnView(s){
   if(!s.exists){if(isMember())mpLost();return}
   const d=s.data();
