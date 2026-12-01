@@ -56,6 +56,7 @@ def _grain_png():
             px[x, y] = (255, 255, 255, min(255, int(n * 13))) if n > 0 else (0, 0, 0, min(255, int(-n * 17)))
     b = io.BytesIO(); im.save(b, "PNG", optimize=True); return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
 tpl = tpl.replace("/*__SURFACE_CSS__*/", open(os.path.join(HERE, "surface.css"), encoding="utf-8").read().replace("/*__GRAIN__*/", _grain_png()))
+tpl = tpl.replace("/*__FOLD_CSS__*/", open(os.path.join(HERE, "fold.css"), encoding="utf-8").read())
 tpl = tpl.replace("/*__TACTILE_CSS__*/", open(os.path.join(HERE, "tactile.css"), encoding="utf-8").read())
 tpl = tpl.replace("/*__MULTI_CSS__*/", open(os.path.join(HERE, "multi.css"), encoding="utf-8").read())
 tpl = tpl.replace("/*__GATE_JS__*/", open(os.path.join(HERE, "gate.js"), encoding="utf-8").read())

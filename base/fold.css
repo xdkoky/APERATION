@@ -1,0 +1,64 @@
+/* ---------- nagy képernyő: kihajtott iPhone (és tablet) ----------
+   600 és 1100 px között – a kihajtott, közel 4:3-as képernyő álló és fekvő helyzetben – nem a telefonos felület felnagyítva:
+   – alul egyetlen, széltől szélig érő üvegsáv: balra a nap vezérlése (Kész / Vissza / +5′), jobbra a nézetek;
+     nem takar ki két lebegő sáv a tartalomból;
+   – álló helyzetben is két oszlop (Most, Stáb, Info), nagyobb óra a fejlécben;
+   – Időrend: a teljes lista mellett helyben maradó panel (összesítő, ami most megy, következő formáció);
+   – Könyv: olvasható szélességű szöveg, mellette jelenetjegyzék (koppintásra odaugrik).
+   1100 px fölött a gépes (oldalsávos) felület marad; az oldalpanelek ott is működnek. */
+
+/* oldalpanelek (Időrend, Könyv): keskeny képernyőn csak az összesítő látszik, a lista fölött */
+.sidewrap{display:flex;flex-direction:column}
+.sidepane{display:contents}
+.sidepane>:not(.stats){display:none}
+.sidewrap .stats{order:-1}
+.scns{display:grid;gap:2px}
+.scn-go{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;text-align:left;border:0;background:none;color:var(--fg-2);
+  padding:8px 8px;border-radius:10px;font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+.scn-go:hover{background:var(--surface)}
+.scn-go.hot{color:var(--fg);background:color-mix(in srgb,var(--shoot) 12%,transparent)}
+.scn-go .scn{min-width:1.8em}
+.tl-now{border-color:color-mix(in srgb,var(--type) 40%,var(--hair))}
+
+@media (min-width:600px){
+  /* balra a lista (Időrend) / a szöveg (Könyv), jobbra a panel */
+  .sidewrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr);gap:16px;align-items:start}
+  .sidewrap.rev{grid-template-columns:minmax(0,1fr) minmax(230px,.45fr)}
+  .sidepane{order:2;display:grid;gap:14px;position:sticky;top:calc(var(--hdr-h,104px) + 12px);max-height:calc(100dvh - var(--hdr-h,104px) - 130px);overflow:auto;
+    overscroll-behavior:contain;scrollbar-width:none;border-radius:var(--r-card)}
+  .sidepane::-webkit-scrollbar{display:none}
+  .sidepane>:not(.stats){display:grid}
+  .sidepane .stats{order:0;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sidewrap.rev .sidemain .card.fs{max-width:760px}
+}
+
+@media (min-width:600px) and (max-width:1099.98px){
+  :root{--fold:1}
+  .app{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0 118px}
+  .hdr{margin:0 calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  .clock{font-size:32px}
+  .vh{font-size:26px;margin:10px 0 16px}
+
+  /* két oszlop álló helyzetben is */
+  .grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px}
+  .stack{gap:16px}
+
+  /* alsó sáv: egyetlen, széltől szélig érő üvegsáv */
+  .bottom{display:flex;align-items:center;gap:12px;justify-items:initial;
+    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+    background:rgba(8,11,16,.72);border-top:1px solid var(--glass-edge,var(--hair));
+    -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .bottom>*{width:auto}
+  .dock{order:1;flex:1 1 50%;min-width:0}
+  .dock[hidden]{display:none}
+  .tabs{order:2;flex:1 1 50%;min-width:0;max-width:none;margin:0}
+  .tabs.few{flex:0 1 420px;margin-inline:auto}
+  .dock:not([hidden])+.tabs.few{margin-inline:0}
+  .dk{height:62px}
+  .bottom .toasts{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:min(560px,calc(100% - 32px));pointer-events:auto}
+}
+
+/* fekvő helyzetben (szélesebb): a Most nézet bal oszlopa kapjon több helyet */
+@media (min-width:900px) and (max-width:1099.98px){
+  .grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}

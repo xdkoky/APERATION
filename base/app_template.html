@@ -555,6 +555,7 @@ html.boot-in .app,html.boot-in .bottom{transition:transform 1.25s cubic-bezier(.
 /*__JUICY_CSS__*/
 /*__SURFACE_CSS__*/
 /*__TACTILE_CSS__*/
+/*__FOLD_CSS__*/
 </style>
 
 <div class="boot" id="boot" role="presentation" aria-hidden="true"><div class="scr"><pre id="bootpre"></pre></div><div class="bl"></div><div class="flash"></div></div>
@@ -1233,6 +1234,14 @@ function tick(force){
 
 /* ---------- IDŐREND ---------- */
 let openRow=null;
+/* nagy képernyő (kihajtott telefon, tablet, gép): oldalpanel az Időrend és a Könyv mellett */
+const WIDE=matchMedia("(min-width:600px)");const wideSide=()=>WIDE.matches;
+try{WIDE.addEventListener("change",()=>{if(B.length&&(view==="idorend"||view==="szkript"))renderAll()})}catch(e){}
+function tlNowCard(b,P){const p=P[b.i]||{},sh=D.shots[b.label];
+  return`<section class="card tl-now" data-type="${b.type}"><div class="card-head"><span class="cap">Most · ${esc(TNAME[b.type])}</span><a class="btn sm" href="#most">${ic("now",14)}Most nézet</a></div>
+    <div class="form-title">${esc(b.label)}</div>${b.setup?`<p class="muted small">${esc(b.setup)}</p>`:""}
+    <p class="small">Terv ${hm(b.s)}–${hm(b.e)} · ${dEff(b)}′${p.s!=null?` · indult ${hm(p.s)}`:""}${b.type==="shoot"&&(st.takes[b.i]||[]).length?` · ${(st.takes[b.i]||[]).length} take`:""}</p>
+    ${b.note?`<p class="muted small">${esc(b.note)}</p>`:""}</section>`}
 function renderTimeline(){
   const v=$('[data-view="idorend"]'),{P,wrap}=project(),wr=Math.round(wrap),s=statusOf(wrap);
   const shTot=B.filter(x=>x.type==="shoot"&&!st.skip[x.i]).length,shDone=B.filter(x=>x.type==="shoot"&&st.act[x.i]).length;
@@ -1246,9 +1255,10 @@ function renderTimeline(){
       <div class="tl-body">${(()=>{const sh=D.shots[b.label];return sh&&sh.sb.length?`<span class="tl-sb" data-gallery>${sh.sb.map(x=>sbThumb(x)).join("")}</span>`:""})()}<b>${esc(b.label)}</b><div class="sub">${esc(TNAME[b.type])} · ${dEff(b)}′${b.setup?" · "+esc(b.setup):""}${takeSum(b.i)}</div>
       ${open?`${b.note?`<p class="muted small" style="margin-top:8px">${esc(b.note)}</p>`:""}${b.type==="shoot"&&((st.takes[b.i]||[]).length||canTake())?`<div class="tl-tk"><span class="cap">Take-ek</span>${takeList(b.i,true)}</div>`:""}<div class="tl-x">${p.cur?"":`<button class="btn sm solid" type="button" data-jump="${b.i}">${ic("play",14)}Ez megy most</button><button class="btn sm" type="button" data-skip="${b.i}">${ic("skip",14)}${p.skip?"Visszavétel":"Kihagyás"}</button>`}${p.cur?`<a class="btn sm" href="#most">Vissza a Most nézethez</a>`:""}</div>`:""}</div>
       <div class="tl-end">${end}</div></div>`}).join("");
-  v.innerHTML=`<div class="vh">Időrend</div><div class="stats"><div class="stat"><span class="cap">Shot</span><b>${shDone}/${shTot}</b></div><div class="stat"><span class="cap">Várható wrap</span><b style="color:var(--${s})">${hm(wrap)}</b></div><div class="stat"><span class="cap">Tervhez</span><b>${signMin(wr-PLAN_WRAP)}</b></div></div>
-    <section class="card" style="padding:8px 6px"><div class="tl">${rows}<div class="tl-row last" data-type="pres"><div class="tl-time"><b>${hm(wrap)}</b>${wr!==PLAN_WRAP?`<span>terv ${hm(PLAN_WRAP)}</span>`:""}</div><div class="tl-rail"><i></i></div><div class="tl-body"><b>Wrap</b><div class="sub">Bontás, pakolás, napi riport</div></div><div class="tl-end"></div></div></div></section>
-    <p class="muted small" style="margin-top:10px;text-align:center">Koppints egy sorra: ugrás oda vagy kihagyás.</p>`;
+  const cb=curBlock(),side=wideSide()?(cb?tlNowCard(cb,P)+formationCard(cb,P):(B.length?`<section class="card"><span class="cap">A nap még nem indult</span><div class="form-title">${esc(B[0].label)}</div><p class="muted small">Első blokk: ${hm(B[0].s)} · ${esc(TNAME[B[0].type])}</p></section>`:"")):"";
+  v.innerHTML=`<div class="vh">Időrend</div><div class="sidewrap"><aside class="sidepane"><div class="stats"><div class="stat"><span class="cap">Shot</span><b>${shDone}/${shTot}</b></div><div class="stat"><span class="cap">Várható wrap</span><b style="color:var(--${s})">${hm(wrap)}</b></div><div class="stat"><span class="cap">Tervhez</span><b>${signMin(wr-PLAN_WRAP)}</b></div></div>${side}</aside>
+    <div class="sidemain"><section class="card" style="padding:8px 6px"><div class="tl">${rows}<div class="tl-row last" data-type="pres"><div class="tl-time"><b>${hm(wrap)}</b>${wr!==PLAN_WRAP?`<span>terv ${hm(PLAN_WRAP)}</span>`:""}</div><div class="tl-rail"><i></i></div><div class="tl-body"><b>Wrap</b><div class="sub">Bontás, pakolás, napi riport</div></div><div class="tl-end"></div></div></div></section>
+    <p class="muted small" style="margin-top:10px;text-align:center">Koppints egy sorra: ugrás oda vagy kihagyás.</p></div></div>`;
   bindTakes(v,renderTimeline);
   v.querySelectorAll("[data-row]").forEach(r=>r.onclick=e=>{if(e.target.closest("button,a,input,.tl-tk"))return;const i=+r.dataset.row;openRow=openRow===i?null:i;renderTimeline();
     if(openRow!=null)$$(`[data-row="${openRow}"] .tl-body>:not(b):not(.sub):not(.tl-sb)`).forEach(x=>animIn(x))});
@@ -1262,14 +1272,19 @@ function renderScript(){
   const v=$('[data-view="szkript"]'),b=curBlock();
   const ref=b&&D.shots[b.label]?b:(b?nextShoot(b.i):B.find(x=>x.type==="shoot"));
   const curIds=ref&&D.shots[ref.label]?D.shots[ref.label].ids:[];
-  const map={ac:"ac",ch:"ch",pa:"pa",dl:"dl",sh:"sh",end:"end"};let prev="";
-  const lines=D.script.map(l=>{const ids=[...new Set(l.cov.flatMap(c=>c.ids))],hot=ids.some(x=>curIds.includes(x));
+  const map={ac:"ac",ch:"ch",pa:"pa",dl:"dl",sh:"sh",end:"end"};let prev="",scn=0;const scenes=[];
+  D.script.forEach(l=>{if(l.t==="sh")scenes.push({n:scenes.length+1,x:l.x,hot:false});else if(scenes.length&&l.cov.some(c=>c.ids.some(x=>curIds.includes(x))))scenes[scenes.length-1].hot=true});
+  const lines=D.script.map(l=>{const ids=[...new Set(l.cov.flatMap(c=>c.ids))],hot=ids.some(x=>curIds.includes(x));if(l.t==="sh")scn++;
     if(onlyCur&&!hot&&l.t!=="sh")return"";
     const key=ids.join(","),show=key!==prev;prev=key;
-    return`<div class="ln ${hot?"hot":""}"><div class="gut">${(show?ids:[]).map(x=>`<span class="mini ${curIds.includes(x)?"hot":""}">${esc(x)}</span>`).join("")}</div><div class="script"><div class="${map[l.t]||"ac"}">${esc(l.x)}</div></div></div>`}).join("");
-  v.innerHTML=`<div class="vh">Forgatókönyv</div><div class="seg" style="margin-bottom:14px" role="group" aria-label="Szűrés"><button type="button" data-only="0" aria-pressed="${!onlyCur}">Teljes forgatókönyv</button><button type="button" data-only="1" aria-pressed="${onlyCur}">Csak: ${esc(curIds.join(", ")||"–")}</button></div>
-    <section class="card fs" style="padding:14px 8px;gap:0">${lines}</section>`;
+    return`<div class="ln ${hot?"hot":""}" ${l.t==="sh"?`data-scn="${scn}"`:""}><div class="gut">${(show?ids:[]).map(x=>`<span class="mini ${curIds.includes(x)?"hot":""}">${esc(x)}</span>`).join("")}</div><div class="script"><div class="${map[l.t]||"ac"}">${esc(l.x)}</div></div></div>`}).join("");
+  const side=wideSide()&&D.script.length?`<aside class="sidepane">${ref?`<section class="card"><span class="cap">${b&&b.i===ref.i?"Most forog":"Következő forgatás"}</span><div class="form-title">${esc(ref.label)}</div>${ref.setup?`<p class="muted small">${esc(ref.setup)}</p>`:""}</section>`:""}
+      ${scenes.length?`<section class="card scnlist"><h2>Jelenetek</h2><div class="scns">${scenes.map(x=>`<button type="button" class="scn-go ${x.hot?"hot":""}" data-goscn="${x.n}"><span class="scn">${x.n}.</span><span>${esc(x.x)}</span></button>`).join("")}</div></section>`:""}</aside>`:"";
+  v.innerHTML=`<div class="vh">Forgatókönyv</div><div class="sidewrap rev">${side}<div class="sidemain"><div class="seg" style="margin-bottom:14px" role="group" aria-label="Szűrés"><button type="button" data-only="0" aria-pressed="${!onlyCur}">Teljes forgatókönyv</button><button type="button" data-only="1" aria-pressed="${onlyCur}">Csak: ${esc(curIds.join(", ")||"–")}</button></div>
+    <section class="card fs" style="padding:14px 8px;gap:0">${lines}</section></div></div>`;
   v.querySelectorAll("[data-only]").forEach(x=>x.onclick=()=>{onlyCur=x.dataset.only==="1";renderScript();scrollToHot()});
+  v.querySelectorAll("[data-goscn]").forEach(x=>x.onclick=()=>{if(onlyCur){onlyCur=false;renderScript()}const t=v.querySelector(`[data-scn="${x.dataset.goscn}"]`);
+    if(t){const y=t.getBoundingClientRect().top+scrollY-($(".hdr").getBoundingClientRect().bottom)-12;scrollTo({top:y,behavior:"smooth"})}});
 }
 function scrollToHot(){const h=document.querySelector('[data-view="szkript"] .ln.hot');if(h&&!onlyCur)h.scrollIntoView({block:"center"})}
 
@@ -1349,7 +1364,7 @@ function tabList(){
   return B.length?VIEWS:VIEWS0}
 function renderTabs(){const vs=tabList(),k=vs.map(v=>v[1]).join();if(k===tabKey)return;tabKey=k;
   const t=$("#tabs");TB.init=false;
-  t.innerHTML=`<i class="tab-ind" aria-hidden="true"></i>`+vs.map(([k,l,i])=>`<a href="#${k}" draggable="false">${ic(i,21)}<span>${l}</span></a>`).join("")
+  t.innerHTML=`<i class="tab-ind" aria-hidden="true"></i>`+vs.map(([k,l,i])=>`<a href="#${k}" draggable="false" ${k===view?'aria-current="page"':""}>${ic(i,21)}<span>${l}</span></a>`).join("")
     +`<div class="tab-hi" aria-hidden="true">${vs.map(([k,l,i])=>`<span class="ta">${ic(i,21)}<span>${l}</span></span>`).join("")}</div>`;
   t.classList.toggle("few",!B.length)}
 /* fülsor: a buborék rugóval mozog (koppintásra átcsúszik, húzásra követi az ujjat), a kiemelt réteg a buborék alakjára van vágva */
@@ -1381,6 +1396,8 @@ function placeInd(anim=true){
   tbKick();
 }
 addEventListener("resize",()=>placeInd(false));
+// ha a fülsor szélessége ablakméret-változás nélkül változik (nagy képernyőn a Kész-sáv eltűnik/megjelenik mellette), a buborék is igazodjon
+try{new ResizeObserver(()=>placeInd(true)).observe($("#tabs"))}catch(e){}
 (()=>{
   const t=$("#tabs");let drag=null,eat=false;
   const links=()=>[...t.querySelectorAll("a")];
